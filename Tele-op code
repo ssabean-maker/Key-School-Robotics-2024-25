@@ -1,0 +1,290 @@
+package org.firstinspires.ftc.teamcode;
+
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+
+@TeleOp(name = "MainTeleOP (Blocks to Java)")
+@Disabled
+public class MainTeleOP extends LinearOpMode {
+
+  private Servo leftarmrotationalservoAsServo;
+  private Servo rightarmrotationalservoAsServo;
+  private DcMotor backleftwheelAsDcMotor;
+  private DcMotor backrightwheelAsDcMotor;
+  private DcMotor frontleftwheelAsDcMotor;
+  private DcMotor frontrightwheelAsDcMotor;
+  private DcMotor leftextensionarmAsDcMotor;
+  private DcMotor rightextensionarmAsDcMotor;
+  private DcMotor horizontalextensionarmAsDcMotor;
+  private DcMotor pivotarmsAsDcMotor;
+  private CRServo clawrotateAsCRServo;
+  private Servo pincherAsServo;
+  private Servo armrotateAsServo;
+  private Servo outakepincherAsServo;
+
+  /**
+   * This function is executed when this Op Mode is selected from the Driver Station.
+   */
+  @Override
+  public void runOpMode() {
+    float horizontal_extension;
+    float Arm_Extention;
+    float drive;
+    float strafe;
+    float twist;
+    float frontleftpwr;
+    float frontrightpwr;
+    float backleftpwr;
+    float backrightpwr;
+    float Maxvelocity;
+    float pivot_arms;
+    float claw_rotate;
+    float pincher_open;
+    float pincher_close;
+    boolean rotate_arm_in;
+    boolean rotate_arm_out;
+    boolean Rotate_outake_in;
+    boolean Rotate_outake_out;
+    boolean open_outake_claw;
+    boolean close_outake_claw;
+    boolean pickup;
+    boolean score_sample;
+    boolean Ascend_1;
+
+    leftarmrotationalservoAsServo = hardwareMap.get(Servo.class, "leftarmrotationalservoAsServo");
+    rightarmrotationalservoAsServo = hardwareMap.get(Servo.class, "rightarmrotationalservoAsServo");
+    backleftwheelAsDcMotor = hardwareMap.get(DcMotor.class, "backleftwheelAsDcMotor");
+    backrightwheelAsDcMotor = hardwareMap.get(DcMotor.class, "backrightwheelAsDcMotor");
+    frontleftwheelAsDcMotor = hardwareMap.get(DcMotor.class, "frontleftwheelAsDcMotor");
+    frontrightwheelAsDcMotor = hardwareMap.get(DcMotor.class, "frontrightwheelAsDcMotor");
+    leftextensionarmAsDcMotor = hardwareMap.get(DcMotor.class, "leftextensionarmAsDcMotor");
+    rightextensionarmAsDcMotor = hardwareMap.get(DcMotor.class, "rightextensionarmAsDcMotor");
+    horizontalextensionarmAsDcMotor = hardwareMap.get(DcMotor.class, "horizontalextensionarmAsDcMotor");
+    pivotarmsAsDcMotor = hardwareMap.get(DcMotor.class, "pivotarmsAsDcMotor");
+    clawrotateAsCRServo = hardwareMap.get(CRServo.class, "clawrotateAsCRServo");
+    pincherAsServo = hardwareMap.get(Servo.class, "pincherAsServo");
+    armrotateAsServo = hardwareMap.get(Servo.class, "armrotateAsServo");
+    outakepincherAsServo = hardwareMap.get(Servo.class, "outakepincherAsServo");
+
+    waitForStart();
+    if (isStarted()) {
+      leftarmrotationalservoAsServo.setPosition(1);
+      rightarmrotationalservoAsServo.setPosition(0.28);
+    }
+    if (opModeIsActive()) {
+      // Put run blocks here.
+      while (opModeIsActive()) {
+        // getting the grid values of input
+        drive = gamepad1.left_stick_y;
+        strafe = -gamepad1.right_stick_x;
+        twist = -gamepad1.left_stick_x;
+        // add those up matrix-style
+        frontleftpwr = drive + strafe;
+        frontleftpwr = frontleftpwr + twist;
+        frontrightpwr = drive - strafe;
+        frontrightpwr = frontrightpwr - twist;
+        backleftpwr = drive - strafe;
+        backleftpwr = backleftpwr + twist;
+        backrightpwr = drive + strafe;
+        backrightpwr = backrightpwr - twist;
+        // Normalization
+        Maxvelocity = Math.abs(frontleftpwr);
+        if (Maxvelocity < Math.abs(frontrightpwr)) {
+          Maxvelocity = Math.abs(frontrightpwr);
+        }
+        if (Maxvelocity < Math.abs(backrightpwr)) {
+          Maxvelocity = Math.abs(backrightpwr);
+        }
+        if (Maxvelocity < Math.abs(backleftpwr)) {
+          Maxvelocity = Math.abs(backleftpwr);
+        }
+        backleftpwr = backleftpwr / Maxvelocity;
+        backrightpwr = backrightpwr / Maxvelocity;
+        frontleftpwr = frontleftpwr / Maxvelocity;
+        frontrightpwr = frontrightpwr / Maxvelocity;
+        // assign the values to the power of each motor
+        backleftwheelAsDcMotor.setPower(0.5 * backleftpwr);
+        backrightwheelAsDcMotor.setPower(-(0.5 * backrightpwr));
+        frontleftwheelAsDcMotor.setPower(0.5 * frontleftpwr);
+        frontrightwheelAsDcMotor.setPower(-(0.5 * frontrightpwr));
+        // lift Arm Extention
+        Arm_Extention = gamepad2.right_stick_y;
+        ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(2000 * Arm_Extention);
+        ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(-(2000 * Arm_Extention));
+        // horizontal Arm Extention
+        horizontal_extension = gamepad2.left_stick_y;
+        ((DcMotorEx) horizontalextensionarmAsDcMotor).setVelocity(2000 * horizontal_extension);
+        // pivot arns
+        pivot_arms = gamepad1.right_stick_y;
+        if (0.4 < pivot_arms || pivot_arms < -0.4) {
+          ((DcMotorEx) pivotarmsAsDcMotor).setVelocity(4000 * pivot_arms);
+        } else {
+          ((DcMotorEx) pivotarmsAsDcMotor).setVelocity(4000 * pivot_arms);
+        }
+        // rotate claw
+        claw_rotate = gamepad2.right_stick_x;
+        if (claw_rotate > 0.2) {
+          clawrotateAsCRServo.setPower(claw_rotate);
+        } else if (claw_rotate < -0.2) {
+          clawrotateAsCRServo.setPower(claw_rotate);
+        } else {
+          clawrotateAsCRServo.setPower(0);
+        }
+        // open pincher
+        pincher_open = gamepad2.left_trigger;
+        if (pincher_open == 1) {
+          pincherAsServo.setPosition(0.4);
+        }
+        // close pincher
+        pincher_close = gamepad2.right_trigger;
+        if (pincher_close == 1) {
+          pincherAsServo.setPosition(0.65);
+        }
+        // rotate arm in
+        rotate_arm_in = gamepad2.left_bumper;
+        if (rotate_arm_in == 1) {
+          armrotateAsServo.setPosition(0.79);
+        }
+        // rotate arm out
+        rotate_arm_out = gamepad2.right_bumper;
+        if (rotate_arm_out == 1) {
+          armrotateAsServo.setPosition(0.04);
+        }
+        // scizzor rotation
+        Rotate_outake_in = gamepad2.a;
+        Rotate_outake_out = gamepad2.y;
+        if (Rotate_outake_in == 1) {
+          rightarmrotationalservoAsServo.setPosition(1);
+          leftarmrotationalservoAsServo.setPosition(0.28);
+        }
+        if (Rotate_outake_out == 1) {
+          rightarmrotationalservoAsServo.setPosition(0.28);
+          leftarmrotationalservoAsServo.setPosition(1);
+        }
+        // open outake
+        open_outake_claw = gamepad2.dpad_left;
+        if (open_outake_claw == 1) {
+          outakepincherAsServo.setPosition(0.3);
+        }
+        // close outake
+        close_outake_claw = gamepad2.dpad_right;
+        if (close_outake_claw == 1) {
+          outakepincherAsServo.setPosition(0.47);
+        }
+        // PICKUP SEQUENCE
+        pickup = gamepad2.dpad_down;
+        if (pickup == 1 && pincher_close == 1) {
+          for (int count2 = 0; count2 < 1; count2++) {
+            for (int count = 0; count < 300; count++) {
+              pincherAsServo.setPosition(0.63);
+            }
+            armrotateAsServo.setPosition(0.79);
+          }
+          for (int count4 = 0; count4 < 1; count4++) {
+            for (int count3 = 0; count3 < 300; count3++) {
+              clawrotateAsCRServo.setPower(0);
+            }
+          }
+          for (int count5 = 0; count5 < 300; count5++) {
+            ((DcMotorEx) horizontalextensionarmAsDcMotor).setVelocity(5000);
+          }
+          for (int count7 = 0; count7 < 1; count7++) {
+            for (int count6 = 0; count6 < 500; count6++) {
+              outakepincherAsServo.setPosition(0.47);
+            }
+          }
+          for (int count9 = 0; count9 < 1; count9++) {
+            for (int count8 = 0; count8 < 250; count8++) {
+              pincherAsServo.setPosition(0.4);
+            }
+          }
+          for (int count11 = 0; count11 < 1; count11++) {
+            for (int count10 = 0; count10 < 200; count10++) {
+              rightarmrotationalservoAsServo.setPosition(0.3);
+              leftarmrotationalservoAsServo.setPosition(0.98);
+            }
+          }
+        }
+        // SCORE
+        score_sample = gamepad2.b;
+        if (score_sample == 1) {
+          for (int count13 = 0; count13 < 1; count13++) {
+            for (int count12 = 0; count12 < 500; count12++) {
+              outakepincherAsServo.setPosition(0.3);
+            }
+          }
+          for (int count15 = 0; count15 < 1; count15++) {
+            for (int count14 = 0; count14 < 170; count14++) {
+              rightarmrotationalservoAsServo.setPosition(1);
+              leftarmrotationalservoAsServo.setPosition(0.28);
+            }
+          }
+          for (int count17 = 0; count17 < 1; count17++) {
+            for (int count16 = 0; count16 < 170; count16++) {
+              ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(4000);
+              ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(-4000);
+            }
+          }
+        }
+        // LEVEL 2 ASCENT
+        Ascend_1 = gamepad1.a;
+        if (Ascend_1 == 1) {
+          for (int count19 = 0; count19 < 1; count19++) {
+            for (int count18 = 0; count18 < 900; count18++) {
+              ((DcMotorEx) pivotarmsAsDcMotor).setVelocity(-2000);
+            }
+          }
+          for (int count21 = 0; count21 < 1; count21++) {
+            for (int count20 = 0; count20 < 70; count20++) {
+              ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(-10000);
+              ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(10000);
+            }
+          }
+          for (int count23 = 0; count23 < 1; count23++) {
+            for (int count22 = 0; count22 < 1; count22++) {
+              rightarmrotationalservoAsServo.setPosition(0.28);
+              leftarmrotationalservoAsServo.setPosition(1);
+            }
+            ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(0);
+            ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(0);
+          }
+          for (int count25 = 0; count25 < 1; count25++) {
+            for (int count24 = 0; count24 < 900; count24++) {
+              ((DcMotorEx) pivotarmsAsDcMotor).setVelocity(1000);
+            }
+            ((DcMotorEx) pivotarmsAsDcMotor).setVelocity(0);
+          }
+          for (int count27 = 0; count27 < 1; count27++) {
+            for (int count26 = 0; count26 < 170; count26++) {
+              ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(2500);
+              ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(-2500);
+            }
+          }
+          for (int count29 = 0; count29 < 1; count29++) {
+            for (int count28 = 0; count28 < 70; count28++) {
+              ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(-4000);
+              ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(4000);
+            }
+          }
+          for (int count31 = 0; count31 < 1; count31++) {
+            for (int count30 = 0; count30 < 150; count30++) {
+              ((DcMotorEx) horizontalextensionarmAsDcMotor).setVelocity(-2000);
+            }
+          }
+          for (int count33 = 0; count33 < 1; count33++) {
+            for (int count32 = 0; count32 < 100; count32++) {
+              ((DcMotorEx) rightextensionarmAsDcMotor).setVelocity(-0);
+              ((DcMotorEx) leftextensionarmAsDcMotor).setVelocity(-0);
+              ((DcMotorEx) horizontalextensionarmAsDcMotor).setVelocity(-0);
+            }
+          }
+        }
+      }
+    }
+  }
+}
